@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2RW28LdaSqqOV0BgtrmVd5mHUD0wzxAPaKlruFKJZrA='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>KiWatch — Lien introuvable</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; text-align: center;
+         font: 17px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         background: Canvas; color: CanvasText; }
+  main { max-width: 30rem; padding: 2rem 1.5rem; }
+  .logo { font-size: 3rem; line-height: 1; }
+</style>
+</head>
+<body>
+<main>
+  <div class="logo" aria-hidden="true">🥝</div>
+  <h1>Lien introuvable</h1>
+  <p>Ce lien ne mène à aucune séance. Demandez un nouveau lien d'invitation à l'hôte.</p>
+</main>
+<script>
+"use strict";
+// Dossier de version disparu (ancienne version) : on repart de l'accueil, qui
+// envoie vers la dernière version compatible, en gardant ce qui suit le #.
+(function () {
+  const hash = location.hash.slice(1);
+  if (!new URLSearchParams(hash).get("k")) return;
+  const first = location.pathname.split("/")[1] || "";
+  const root = /^v[0-9]/.test(first) || first === "" ? "/" : "/" + first + "/";
+  location.replace(root + "#" + hash);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-N+iZoV2qpdBsx/XvOUAR08zJUNQmbv0SoT8UJesLVfw='; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>KiWatch — Rejoindre une séance</title>
+<style>
+  :root { color-scheme: light dark; --accent: #7cb342; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center;
+         font: 17px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         background: Canvas; color: CanvasText; }
+  main { max-width: 30rem; padding: 2rem 1.5rem; text-align: center; }
+  .logo { font-size: 3rem; line-height: 1; }
+  h1 { font-size: 1.6rem; margin: .5rem 0 1rem; }
+  p { margin: .6rem 0; opacity: .9; }
+  .note { font-size: .9rem; opacity: .7; margin-top: 1.5rem; }
+  .spinner { width: 2rem; height: 2rem; margin: 1rem auto; border-radius: 50%;
+             border: .25rem solid color-mix(in srgb, var(--accent) 25%, transparent);
+             border-top-color: var(--accent); animation: spin .9s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <div class="logo" aria-hidden="true">🥝</div>
+  <h1>KiWatch</h1>
+
+  <section id="opening" hidden>
+    <div class="spinner" role="status" aria-label="Ouverture"></div>
+    <p>Ouverture de la séance…</p>
+  </section>
+
+  <section id="welcome">
+    <p><strong>Regarder un film ensemble, chacun chez soi.</strong></p>
+    <p>Pour rejoindre une séance, ouvrez le <strong>lien d'invitation</strong> que l'hôte vous a envoyé.
+       Il s'ouvre directement dans votre navigateur : rien à installer.</p>
+  </section>
+
+  <section id="problem" hidden>
+    <p id="problem-text"></p>
+    <p>Demandez un nouveau lien à l'hôte.</p>
+  </section>
+
+  <p class="note">Le code de la séance reste dans votre appareil : il n'est jamais envoyé à ce site.
+     Cette page n'utilise ni publicité, ni pisteur, ni cookie.</p>
+</main>
+<script>
+"use strict";
+// Lien d'invitation : https://<site>/v<version>/#w=<protocole>&k=<clé>.
+// Un lien sans dossier de version (raccourci, ancien lien) est renvoyé vers la
+// dernière version publiée pour son protocole, d'après versions.json.
+// Ce qui suit le # n'est jamais envoyé au site : on le recopie tel quel.
+(function () {
+  const show = (id) => {
+    for (const s of document.querySelectorAll("main > section")) s.hidden = s.id !== id;
+  };
+  const problem = (text) => {
+    document.getElementById("problem-text").textContent = text;
+    show("problem");
+  };
+  const hash = location.hash.slice(1);
+  if (!hash) return;
+  const params = new URLSearchParams(hash);
+  const protocol = params.get("w");
+  if (!protocol || !params.get("k")) {
+    problem("Ce lien d'invitation est incomplet.");
+    return;
+  }
+  show("opening");
+  fetch("versions.json", { cache: "no-store" })
+    .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+    .then((list) => {
+      const folder = list && list.web && list.web[protocol];
+      if (typeof folder !== "string" || !/^v[0-9][0-9.]*$/.test(folder)) {
+        problem("Ce lien vient d'une version de KiWatch qui n'est pas (ou plus) disponible ici.");
+        return;
+      }
+      location.replace(folder + "/#" + hash);
+    })
+    .catch(() => problem("Impossible d'ouvrir la séance pour le moment. Vérifiez votre connexion."));
+})();
+</script>
+</body>
+</html>
