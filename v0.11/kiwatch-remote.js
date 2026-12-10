@@ -7,6 +7,12 @@
   const partTimeout = 30_000;
   const maxPart = 64 * 1024 * 1024;
   const chunkHeader = 12;
+  // Serveurs STUN publics (D140) : le navigateur y apprend son adresse
+  // publique, IPv6 comme IPv4, et la donne au PC. Sans eux, il ne donne que
+  // des adresses masquées en « .local », inutilisables depuis Internet : le PC
+  // ne peut pas le contacter de son côté et le pare-feu de sa box bloque les
+  // essais du navigateur ; tout partait par le relais (PB-97).
+  const iceServers = [{urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478']}];
   const maxChunk = 64 * 1024;
   let module;
 
@@ -116,7 +122,7 @@
     }
 
     async negotiate() {
-      const pc = new RTCPeerConnection();
+      const pc = new RTCPeerConnection({iceServers});
       const rtc = {pc, active: false, started: performance.now(), offerSent: false};
       this.rtc = rtc;
       rtc.room = pc.createDataChannel('salle');
