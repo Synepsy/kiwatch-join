@@ -43,6 +43,7 @@
     video.replaceChildren();
     video.load();
     URL.revokeObjectURL(state.url);
+    for (const track of state.tracks) URL.revokeObjectURL(track);
   }
 
   function until(target, success, signal, operation = () => {}) {
@@ -69,13 +70,14 @@
     });
   }
 
-  async function open(video, base, mime, duration, starts, subtitles, onError) {
+  async function open(video, base, mime, duration, starts, subtitles, onError, remoteRequest) {
+    const remote = typeof remoteRequest === 'function';
     stop(video);
     const Source = mediaSource();
     if (!Source || !Source.isTypeSupported(mime)) {
       throw new Error('format_unsupported');
     }
-    if (!/^\/f\/[A-Za-z0-9_-]{22}\/\d+$/.test(base) ||
+    if ((!remote && !/^\/f\/[A-Za-z0-9_-]{22}\/\d+$/.test(base)) ||
         !Number.isFinite(duration) || duration <= 0 ||
         starts.length === 0 || !starts.every((s, i) =>
           Number.isFinite(s) && s >= 0 && s < duration && (!i || starts[i - 1] < s))) {
@@ -86,11 +88,12 @@
     const abort = new AbortController();
     const signal = abort.signal;
     const url = URL.createObjectURL(source);
-    const state = {abort, url};
+    const state = {abort, url, tracks: []};
     players.set(video, state);
     const opts = {signal};
-    async function request(name) {
-      const response = await fetch(base + '/' + name, {signal, cache: 'no-store'});
+    async function request(name, partSignal = signal) {
+      if (remote) return remoteRequest(name, partSignal);
+      const response = await fetch(base + '/' + name, {signal: partSignal, cache: 'no-store'});
       if (!response.ok) throw new Error('part_unavailable');
       return response.arrayBuffer();
     }
@@ -101,17 +104,41 @@
       const append = bytes => until(buffer, 'updateend', signal, () => buffer.appendBuffer(bytes));
       await append(await request('init.mp4'));
       buffer.timestampOffset = -10; // PROTOCOL § 9.5.
+      const loadTracks = [];
       for (const track of subtitles) {
         if (!Number.isSafeInteger(track.id) || track.id < 0) continue;
         const node = document.createElement('track');
         node.kind = 'subtitles';
-        node.src = base + '/sous-titres/' + track.id + '.vtt';
+        const name = 'sous-titres/' + track.id + '.vtt';
+        if (!remote) node.src = base + '/' + name;
+        else {
+          let loading = false;
+          loadTracks.push(async () => {
+            if (loading || node.src || signal.aborted ||
+                (!node.default && node.track.mode === 'disabled')) return;
+            loading = true;
+            try {
+              const bytes = await request(name);
+              if (signal.aborted) return;
+              node.src = URL.createObjectURL(new Blob([bytes], {type: 'text/vtt'}));
+              state.tracks.push(node.src);
+            } catch (_) { /* La piste peut avoir disparu pendant la bascule. */ }
+            finally { loading = false; }
+          });
+        }
         node.label = track.label;
         node.srclang = track.lang || '';
         node.default = track.default === true;
         video.append(node);
       }
 
+      if (loadTracks.length) {
+        const refreshTracks = () => loadTracks.forEach(load => load());
+        video.textTracks.addEventListener('change', refreshTracks, opts);
+        refreshTracks();
+      }
+
+      let segmentRequest;
       let pumping = false;
       let failed = false;
       let stalledAt = null;
@@ -166,7 +193,25 @@
           const index = starts.findIndex((start, i) =>
             last(i) > position && start < position + 20 && !loaded.has(i));
           if (index >= 0) {
-            await append(await request(index + '.m4s'));
+            if (remote) {
+              const controller = new AbortController();
+              segmentRequest = controller;
+              const cancel = () => controller.abort(signal.reason);
+              signal.addEventListener('abort', cancel, {once: true});
+              try {
+                const bytes = await request(index + '.m4s', controller.signal);
+                if (controller.signal.aborted) return;
+                await append(bytes);
+              } catch (error) {
+                if (controller.signal.aborted) return;
+                throw error;
+              } finally {
+                signal.removeEventListener('abort', cancel);
+                segmentRequest = null;
+              }
+            } else {
+              await append(await request(index + '.m4s'));
+            }
             loaded.add(index);
           }
           if (position >= starts[finalSegment] && loaded.has(finalSegment) &&
@@ -199,7 +244,10 @@
       video.addEventListener('play', keepAwake, opts);
       video.addEventListener('pause', () => { state.wake?.release().catch(() => {}); }, opts);
       document.addEventListener('visibilitychange', keepAwake, opts);
-      video.addEventListener('seeking', () => pump(), opts);
+      video.addEventListener('seeking', () => {
+        segmentRequest?.abort();
+        pump();
+      }, opts);
       await pump(true);
       if (!signal.aborted) state.timer = setInterval(pump, 250);
     } catch (error) {
