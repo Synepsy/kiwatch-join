@@ -276,4 +276,11 @@
   }
 
   window.KiWatchRemote = { connect: key => new RemoteSocket(key) };
+
+  // Lien à distance : le module (4,6 Mo) se charge dès l'ouverture de la page,
+  // pendant que la personne écrit son pseudo, et non au clic sur « Rejoindre ».
+  // En 4G, ce chargement pouvait sinon manger le délai de la connexion.
+  if (/(^#|&)k=/.test(location.hash) && /(^#|&)w=/.test(location.hash)) {
+    loadModule().catch(() => { /* Nouvel essai au clic sur « Rejoindre ». */ });
+  }
 })();
