@@ -269,8 +269,21 @@
     }
   }
 
+  // Formats d'origine que ce navigateur lit (D155) : le PC lui envoie alors
+  // le film tel quel (HEVC, AV1), sans conversion. Même liste que
+  // `ORIGINAL_CODECS` dans core/src/transcode/browser.rs.
+  const originalCodecs = ['hvc1.1.6.L153.B0', 'hvc1.2.4.L153.B0', 'av01.0.13M.08', 'av01.0.13M.10'];
+  function codecs() {
+    const Source = mediaSource();
+    if (!Source) return [];
+    return originalCodecs.filter(codec => {
+      try { return Source.isTypeSupported(`video/mp4; codecs="${codec}, mp4a.40.2"`); }
+      catch (_) { return false; }
+    });
+  }
+
   window.KiWatchMedia = {
-    tabId, createVideo, open, stop,
+    tabId, createVideo, open, stop, codecs,
     mode: () => window.ManagedMediaSource ? 'managed_media_source' :
       window.MediaSource ? 'media_source' : 'none',
     play: video => video.play(),
