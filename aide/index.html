@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="../assets/favicon-16.png">
+<link rel="apple-touch-icon" href="../assets/logo-256.png">
+<title>KiWatch — Aide</title>
+<style>
+  :root { color-scheme: light dark; --accent: #7cb342; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         background: Canvas; color: CanvasText; }
+  main { max-width: 42rem; margin: 0 auto; padding: 2rem 1.25rem 3rem; }
+  header { text-align: center; margin-bottom: 1.5rem; }
+  .logo { width: 80px; height: 80px; }
+  h1 { font-size: 1.6rem; margin: .4rem 0 .2rem; }
+  h2 { font-size: 1.2rem; margin: 2rem 0 .6rem; padding-bottom: .3rem;
+       border-bottom: 2px solid color-mix(in srgb, var(--accent) 45%, transparent); }
+  h3 { font-size: 1rem; margin: 1.2rem 0 .3rem; }
+  p, li { opacity: .92; }
+  ul { padding-left: 1.3rem; }
+  li { margin: .3rem 0; }
+  table { width: 100%; border-collapse: collapse; margin: .5rem 0; }
+  th, td { text-align: left; padding: .45rem .5rem; vertical-align: top;
+           border-bottom: 1px solid color-mix(in srgb, CanvasText 15%, transparent); }
+  th { font-weight: 600; }
+  .msg { font-style: italic; }
+  .note { font-size: .9rem; opacity: .7; }
+  nav { text-align: center; margin-top: 2.5rem; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img class="logo" src="../assets/logo-256.png" width="80" height="80" alt="KiWatch">
+    <h1>Aide</h1>
+    <p>Regarder une séance KiWatch dans votre navigateur, sans rien installer.</p>
+  </header>
+
+  <h2>Ce qu'il vous faut</h2>
+  <ul>
+    <li>Le <strong>lien d'invitation</strong> envoyé par l'hôte, ou le <strong>QR code</strong> affiché sur son PC.</li>
+    <li>Un <strong>navigateur à jour</strong> (voir ci-dessous).</li>
+    <li>L'hôte doit garder <strong>KiWatch ouvert sur son PC</strong> : c'est lui qui vous envoie le film.
+        S'il ferme KiWatch ou éteint son PC, la séance s'arrête.</li>
+  </ul>
+
+  <h2>Navigateurs pris en charge</h2>
+  <table>
+    <tr><th>Appareil</th><th>Navigateur</th></tr>
+    <tr><td>Ordinateur (Windows, macOS, Linux)</td><td>Chrome, Edge, Firefox, Safari</td></tr>
+    <tr><td>iPhone, iPad</td><td>Safari</td></tr>
+    <tr><td>Android</td><td>Chrome, Firefox (essais en cours)</td></tr>
+  </table>
+  <p class="note">Gardez votre navigateur à jour : une version ancienne peut refuser de lire le film.</p>
+
+  <h2>Deux façons de rejoindre</h2>
+  <h3>À la maison, sur le même Wi-Fi que l'hôte</h3>
+  <ul>
+    <li>Scannez le QR code affiché sur le PC de l'hôte.</li>
+    <li>Votre appareil doit être sur <strong>le même Wi-Fi</strong> que le PC (pas le Wi-Fi « invité » de la box).
+        Les données mobiles (4G, 5G) ne mènent pas au PC de la maison.</li>
+    <li>Rien ne passe par Internet : la page et le film viennent directement du PC.</li>
+  </ul>
+  <h3>À distance, avec un lien d'invitation (en préparation)</h3>
+  <ul>
+    <li>Ouvrez le lien en entier, <strong>avec ce qui suit le <code>#</code></strong> : c'est le code de la séance.</li>
+    <li>Le film arrive directement du PC de l'hôte. Si la connexion directe est impossible, il passe par un relais,
+        en <strong>image allégée</strong> ; l'image normale revient dès que la connexion directe passe.</li>
+    <li>Le relais ne sert qu'<strong>une personne à la fois</strong> : si quelqu'un l'utilise déjà, vous restez dans
+        la séance (discussion, participants) et l'image arrive dès que la place se libère.</li>
+  </ul>
+
+  <h2>Ce que le navigateur ne fait pas</h2>
+  <ul>
+    <li><strong>Sous-titres en image</strong> (ceux des Blu-ray) : non affichés. Les sous-titres texte, eux, marchent.</li>
+    <li><strong>Une seule langue de son</strong> pour tous les navigateurs : celle que l'hôte a choisie.</li>
+    <li>Pas de téléchargement du film, et un navigateur ne peut pas être <strong>hôte</strong> :
+        pour lancer une séance, installez KiWatch sur un ordinateur.</li>
+    <li>Sur <strong>iPhone</strong>, le plein écran est celui de la vidéo : les boutons de la séance
+        (discussion, « prêt ») réapparaissent en le quittant.</li>
+    <li>Une page enregistrée puis ouverte depuis un fichier ne marche pas : ouvrez toujours le lien.</li>
+  </ul>
+
+  <h2>Problèmes et solutions</h2>
+
+  <h3>« Ce lien est incomplet »</h3>
+  <p>Une partie du lien manque, souvent ce qui suit le <code>#</code>. Copiez le lien en entier,
+     ou scannez à nouveau le QR code. Sinon, demandez un nouveau lien à l'hôte.</p>
+
+  <h3>« L'hôte est injoignable »</h3>
+  <p>Votre appareil ne trouve pas le PC de l'hôte. À la maison : vérifiez que vous êtes sur le même Wi-Fi
+     que lui (pas le Wi-Fi invité), coupez les données mobiles, puis réessayez. Dans tous les cas :
+     vérifiez que KiWatch est ouvert sur son PC.</p>
+
+  <h3>Écran noir ou pas de son</h3>
+  <p>Les navigateurs bloquent le son tant que vous n'avez pas touché la page.
+     Appuyez sur <span class="msg">« Activer la vidéo »</span>.</p>
+
+  <h3>« Ce navigateur ne sait pas lire le format vidéo proposé »</h3>
+  <p>Mettez votre navigateur à jour, ou essayez-en un autre de la liste ci-dessus (Chrome, Safari).</p>
+
+  <h3>« Trop de personnes regardent déjà à distance »</h3>
+  <p>La connexion internet de l'hôte n'en porterait pas une de plus. Réessayez plus tard,
+     quand quelqu'un sera parti, ou installez KiWatch sur un ordinateur.</p>
+
+  <h3>L'image est floue</h3>
+  <p>Vous recevez l'image allégée du relais : la connexion directe avec le PC de l'hôte n'a pas pu s'ouvrir.
+     L'image normale revient d'elle-même dès qu'elle passe.</p>
+
+  <h3>Le film est en avance ou en retard sur les autres</h3>
+  <p>La synchronisation se corrige d'elle-même en quelques secondes. Si l'écart reste,
+     rechargez la page : vous retrouvez votre place dans la séance.</p>
+
+  <h3>L'écran s'éteint</h3>
+  <p>Pendant la lecture, l'écran reste allumé. En pause, il peut s'éteindre : touchez-le,
+     la séance vous attend.</p>
+
+  <h2>Vie privée</h2>
+  <ul>
+    <li>Le code de la séance est placé après le <code>#</code> du lien : votre navigateur ne l'envoie jamais à ce site.</li>
+    <li>Ce site ne fait que livrer la page. Il ne sait ni qui regarde, ni quoi, ni avec qui.</li>
+    <li>Ni publicité, ni pisteur, ni cookie.</li>
+  </ul>
+
+  <nav><a href="../">Retour à l'accueil</a></nav>
+</main>
+</body>
+</html>
