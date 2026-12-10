@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2RW28LdaSqqOV0BgtrmVd5mHUD0wzxAPaKlruFKJZrA='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xZEDWcwNkHG5QQLy8o0WO43uxtXzyJhQ03SG72E3EIs='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>KiWatch — Lien introuvable</title>
 <style>
   :root { color-scheme: light dark; }
@@ -30,7 +30,8 @@
   const hash = location.hash.slice(1);
   if (!new URLSearchParams(hash).get("k")) return;
   const first = location.pathname.split("/")[1] || "";
-  const root = /^v[0-9]/.test(first) || first === "" ? "/" : "/" + first + "/";
+  // Site de projet GitHub Pages : /<dépôt>/… ; sinon (domaine à part) : /.
+  const root = first === "" || first.includes(".") || /^v[0-9]/.test(first) ? "/" : "/" + first + "/";
   location.replace(root + "#" + hash);
 })();
 </script>
