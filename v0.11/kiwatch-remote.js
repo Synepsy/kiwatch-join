@@ -5,6 +5,11 @@
   const channelTimeout = 10_000;
   const retryInterval = 30_000;
   const partTimeout = 30_000;
+  // Direct : une fois l'envoi d'un morceau commencé, 5 s sans rien de plus et
+  // la demande est abandonnée pour être refaite (D139, PB-99), comme le PC qui
+  // abandonne après 5 s sans progrès. Avant le premier bout, le PC peut encore
+  // préparer le morceau (conversion après un saut) : seul `partTimeout` compte.
+  const partStall = 5_000;
   const maxPart = 64 * 1024 * 1024;
   const chunkHeader = 12;
   // Serveurs STUN publics (D140) : le navigateur y apprend son adresse
@@ -214,6 +219,7 @@
       return new Promise((resolve, reject) => {
         const complete = () => {
           clearTimeout(timeout);
+          clearTimeout(stall);
           this.requests.delete(req);
           signal.removeEventListener('abort', cancel);
         };
@@ -231,10 +237,16 @@
         };
         const cancel = () => abort(signal.reason);
         const timeout = setTimeout(() => abort(new Error('part_unavailable')), partTimeout);
+        let stall;
+        const progress = () => {
+          clearTimeout(stall);
+          stall = setTimeout(() => abort(new Error('part_unavailable')), partStall);
+        };
         this.requests.set(req, {
           size: 0,
           chunks: [],
           fail,
+          progress,
           finish: buffer => { complete(); resolve(buffer); },
         });
         signal.addEventListener('abort', cancel, {once: true});
@@ -258,6 +270,7 @@
       }
       request.chunks.push(new Uint8Array(buffer, chunkHeader));
       request.size += length;
+      request.progress();
       if (flags !== 1) return;
       const bytes = new Uint8Array(request.size);
       let offset = 0;

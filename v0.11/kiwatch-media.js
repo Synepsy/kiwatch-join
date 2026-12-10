@@ -1,6 +1,8 @@
 /* Rendu vidéo natif de Flutter web (PW.7). Le cœur garde la maîtrise du flux. */
 (() => {
   'use strict';
+  // Essais pour un même morceau du film avant d'afficher l'erreur (PB-99).
+  const partAttempts = 3;
   const players = new WeakMap();
   const mediaSource = () => window.ManagedMediaSource || window.MediaSource;
 
@@ -91,11 +93,22 @@
     const state = {abort, url, tracks: []};
     players.set(video, state);
     const opts = {signal};
-    async function request(name, partSignal = signal) {
+    async function fetchPart(name, partSignal) {
       if (remote) return remoteRequest(name, partSignal);
       const response = await fetch(base + '/' + name, {signal: partSignal, cache: 'no-store'});
       if (!response.ok) throw new Error('part_unavailable');
       return response.arrayBuffer();
+    }
+    // Un morceau perdu ou bloqué est redemandé (les segments sont numérotés
+    // et toujours identiques, D121) avant d'afficher l'erreur (D139, PB-99).
+    async function request(name, partSignal = signal) {
+      for (let attempt = 1; ; attempt++) {
+        try {
+          return await fetchPart(name, partSignal);
+        } catch (error) {
+          if (partSignal.aborted || attempt >= partAttempts) throw error;
+        }
+      }
     }
     try {
       await until(source, 'sourceopen', signal, () => { video.src = url; });

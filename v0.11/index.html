@@ -5,6 +5,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="referrer" content="no-referrer">
+  <!-- Sécurité (PW.8, D154) : rien d'autre que le site lui-même, les relais
+       iroh publics et leur annuaire. Les styles en ligne sont ceux que Flutter
+       pose lui-même ; « wasm-unsafe-eval » laisse démarrer le moteur de dessin
+       et le module iroh (WebAssembly). -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self' https://*.relay.n0.iroh.link wss://*.relay.n0.iroh.link https://dns.iroh.link; object-src 'none'; base-uri 'self'; form-action 'none'">
   <meta name="theme-color" content="#111916">
   <title>KiWatch</title>
   <script src="kiwatch-media.js"></script>
