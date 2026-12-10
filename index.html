@@ -6,6 +6,9 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-N+iZoV2qpdBsx/XvOUAR08zJUNQmbv0SoT8UJesLVfw='; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
+<link rel="apple-touch-icon" href="assets/logo-256.png">
 <title>KiWatch — Rejoindre une séance</title>
 <style>
   :root { color-scheme: light dark; --accent: #7cb342; }
@@ -14,7 +17,7 @@
          font: 17px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
          background: Canvas; color: CanvasText; }
   main { max-width: 30rem; padding: 2rem 1.5rem; text-align: center; }
-  .logo { font-size: 3rem; line-height: 1; }
+  .logo { display: block; margin: 0 auto; width: 112px; height: 112px; }
   h1 { font-size: 1.6rem; margin: .5rem 0 1rem; }
   p { margin: .6rem 0; opacity: .9; }
   .note { font-size: .9rem; opacity: .7; margin-top: 1.5rem; }
@@ -27,7 +30,7 @@
 </head>
 <body>
 <main>
-  <div class="logo" aria-hidden="true">🥝</div>
+  <img class="logo" src="assets/logo-256.png" width="112" height="112" alt="KiWatch">
   <h1>KiWatch</h1>
 
   <section id="opening" hidden>

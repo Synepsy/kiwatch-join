@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/logo-256.png" width="128" height="128" alt="KiWatch"></p>
+
 # KiWatch — rejoindre une séance
 
 **KiWatch** permet de regarder un film ensemble, chacun chez soi, parfaitement synchronisés.
@@ -27,6 +29,7 @@ Rien à installer, aucun compte à créer.
 | `v<version>/` | L'appli web de chaque version de KiWatch (ajoutée automatiquement) |
 | `404.html` | Lien introuvable ; une ancienne version disparue renvoie vers l'accueil |
 | `robots.txt` | Pas d'indexation par les moteurs de recherche |
+| `assets/` | Logo officiel de KiWatch et icônes de l'onglet |
 | `.nojekyll` | Fichiers servis tels quels par GitHub Pages |
 
 ## Publication
