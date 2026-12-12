@@ -4,11 +4,136 @@
   // Essais pour un même morceau du film avant d'afficher l'erreur (PB-99).
   const partAttempts = 3;
   const players = new WeakMap();
+  const controls = new WeakMap();
   const mediaSource = () => window.ManagedMediaSource || window.MediaSource;
 
+  function controlState(video) {
+    let state = controls.get(video);
+    if (!state) {
+      state = {
+        playUntil: 0,
+        pauseUntil: 0,
+        seekTarget: null,
+        seekUntil: 0,
+        userSeekingUntil: 0,
+        seekTimer: null,
+        pauseTimer: null,
+        ignoreUntil: 0,
+        onAction: null,
+      };
+      controls.set(video, state);
+    }
+    return state;
+  }
+
+  function isProgrammaticSeek(state, time) {
+    return state.seekTarget !== null &&
+      performance.now() < state.seekUntil &&
+      Math.abs(time - state.seekTarget) < 0.35;
+  }
+
+  function seekTo(video, seconds) {
+    const duration = video.duration;
+    const target = Number.isFinite(duration) && duration > 0
+      ? Math.max(0, Math.min(seconds, duration))
+      : Math.max(0, seconds);
+    if (Math.abs(video.currentTime - target) < 0.02) return;
+    const state = controlState(video);
+    state.seekTarget = target;
+    clearTimeout(state.seekTimer);
+    state.seekTimer = null;
+    state.userSeekingUntil = 0;
+    // Le segment converti peut arriver plusieurs secondes après la commande.
+    state.seekUntil = performance.now() + 30_000;
+    video.currentTime = target;
+  }
+
+  function watchControls(video, onAction) {
+    const state = controlState(video);
+    state.onAction = onAction;
+    if (state.watching) return;
+    state.watching = true;
+    const ignored = () => !state.onAction ||
+      document.visibilityState === 'hidden' ||
+      performance.now() < state.ignoreUntil;
+
+    const userSeeking = () => performance.now() < state.userSeekingUntil ||
+      (video.seeking && !isProgrammaticSeek(state, video.currentTime));
+
+    // Sur iOS/iPadOS, quitter le plein écran natif met la vidéo en pause tout
+    // seul : ne jamais relayer cette pause automatique à la salle (PB-130).
+    video.addEventListener('webkitendfullscreen', () => {
+      state.pauseUntil = Math.max(state.pauseUntil, performance.now() + 1000);
+    });
+    video.addEventListener('play', () => {
+      clearTimeout(state.pauseTimer);
+      state.pauseTimer = null;
+      if (ignored() || userSeeking()) return;
+      if (performance.now() < state.playUntil) {
+        state.playUntil = 0;
+        return;
+      }
+      state.onAction('play', video.currentTime);
+    });
+    video.addEventListener('pause', () => {
+      if (ignored() || video.ended || userSeeking()) return;
+      if (performance.now() < state.pauseUntil) {
+        state.pauseUntil = 0;
+        return;
+      }
+      // Sur iPadOS, glisser le curseur natif met brièvement en pause avant
+      // `seeking` : 80 ms suffisent pour annuler cette pause intermédiaire.
+      clearTimeout(state.pauseTimer);
+      state.pauseTimer = setTimeout(() => {
+        state.pauseTimer = null;
+        if (!ignored() && !userSeeking() && video.paused && !video.ended) {
+          state.onAction('pause', video.currentTime);
+        }
+      }, 80);
+    });
+    video.addEventListener('seeking', () => {
+      if (isProgrammaticSeek(state, video.currentTime)) return;
+      state.seekTarget = null;
+      if (ignored()) return;
+      clearTimeout(state.pauseTimer);
+      state.pauseTimer = null;
+      state.userSeekingUntil = performance.now() + 2000;
+    });
+    video.addEventListener('seeked', () => {
+      if (isProgrammaticSeek(state, video.currentTime)) {
+        state.seekTarget = null;
+        state.seekUntil = 0;
+        return;
+      }
+      state.seekTarget = null;
+      if (ignored()) return;
+      clearTimeout(state.seekTimer);
+      state.userSeekingUntil = performance.now() + 600;
+      state.seekTimer = setTimeout(() => {
+        state.seekTimer = null;
+        state.userSeekingUntil = 0;
+        if (!ignored()) state.onAction('seek', video.currentTime);
+      }, 200);
+    });
+  }
+
   function tabId() {
-    return Array.from(crypto.getRandomValues(new Uint8Array(16)),
+    try {
+      const saved = sessionStorage.getItem('kiwatch-web-tab');
+      if (saved && /^[0-9a-f]{32}$/.test(saved)) return saved;
+    } catch { /* Stockage indisponible : la séance reste accessible. */ }
+    const id = Array.from(crypto.getRandomValues(new Uint8Array(16)),
       byte => byte.toString(16).padStart(2, '0')).join('');
+    try { sessionStorage.setItem('kiwatch-web-tab', id); } catch { /* Facultatif. */ }
+    return id;
+  }
+
+  function savedName() {
+    try { return localStorage.getItem('kiwatch-web-name') || ''; } catch { return ''; }
+  }
+
+  function rememberName(name) {
+    try { localStorage.setItem('kiwatch-web-name', name); } catch { /* Facultatif. */ }
   }
 
   function createVideo() {
@@ -37,6 +162,14 @@
     const state = players.get(video);
     if (!state) return;
     players.delete(video);
+    const control = controlState(video);
+    control.ignoreUntil = performance.now() + 1000;
+    clearTimeout(control.seekTimer);
+    control.seekTimer = null;
+    clearTimeout(control.pauseTimer);
+    control.pauseTimer = null;
+    control.userSeekingUntil = 0;
+    control.seekTarget = null;
     state.abort.abort();
     clearInterval(state.timer);
     state.wake?.release().catch(() => {});
@@ -159,7 +292,7 @@
       const finalSegment = starts.length - 1;
       const last = i => starts[i + 1] ?? duration;
       async function pump(initial = false) {
-        if (pumping || failed || signal.aborted || source.readyState === 'closed') return;
+        if (pumping || buffer.updating || failed || signal.aborted || source.readyState === 'closed') return;
         pumping = true;
         try {
           const position = video.currentTime;
@@ -171,7 +304,7 @@
               for (let i = 0; i < ranges.length; i++) {
                 const next = ranges.start(i);
                 if (next > position) {
-                  if (next - position < 1) video.currentTime = next;
+                  if (next - position < 1) seekTo(video, next);
                   break;
                 }
               }
@@ -201,6 +334,19 @@
                 if (starts[i] >= cutoff) loaded.delete(i);
               }
             }
+          }
+          // ManagedMediaSource peut évincer un morceau sans passer par remove().
+          const ranges = buffer.buffered;
+          for (const i of loaded) {
+            const middle = (starts[i] + last(i)) / 2;
+            let present = false;
+            for (let r = 0; r < ranges.length; r++) {
+              if (ranges.start(r) <= middle && middle < ranges.end(r)) {
+                present = true;
+                break;
+              }
+            }
+            if (!present) loaded.delete(i);
           }
           // Sur un saut, commencer par le segment de la position demandée.
           const index = starts.findIndex((start, i) =>
@@ -236,12 +382,19 @@
           if (!signal.aborted && !failed) {
             failed = true;
             video.pause();
-            onError(error.message);
+            onError(errorCode(error));
           }
         } finally {
           pumping = false;
         }
       }
+      // Erreur du lecteur lui-même (décodage, format) : sans elle, l'image
+      // restait noire sans aucun message (PB-136).
+      video.addEventListener('error', () => {
+        if (signal.aborted || failed || !video.error) return;
+        failed = true;
+        onError(`MediaError ${video.error.code}: ${video.error.message || ''}`.trim());
+      }, opts);
 
       async function keepAwake() {
         if (!navigator.wakeLock || video.paused || document.hidden || state.waking) return;
@@ -261,12 +414,22 @@
         segmentRequest?.abort();
         pump();
       }, opts);
+      buffer.addEventListener('bufferedchange', () => pump(), opts);
       await pump(true);
       if (!signal.aborted) state.timer = setInterval(pump, 250);
     } catch (error) {
+      if (!signal.aborted) onError(errorCode(error));
       if (players.get(video) === state) stop(video);
       throw error;
     }
+  }
+
+  // Code d'erreur montré sous le message (PB-136) : nos codes tels quels, et
+  // pour une erreur du navigateur son nom en plus (« QuotaExceededError: … »).
+  function errorCode(error) {
+    const message = String(error?.message ?? error ?? '');
+    const name = error?.name;
+    return name && name !== 'Error' ? `${name}: ${message}` : message;
   }
 
   // Formats d'origine que ce navigateur lit (D155) : le PC lui envoie alors
@@ -283,17 +446,41 @@
   }
 
   window.KiWatchMedia = {
-    tabId, createVideo, open, stop, codecs,
+    tabId, savedName, rememberName, createVideo, open, stop, codecs, watchControls, seekTo,
     mode: () => window.ManagedMediaSource ? 'managed_media_source' :
       window.MediaSource ? 'media_source' : 'none',
-    play: video => video.play(),
-    pause: video => video.pause(),
+    play: video => {
+      const state = controlState(video);
+      state.pauseUntil = 0;
+      if (video.paused || video.ended) state.playUntil = performance.now() + 1000;
+      return video.play();
+    },
+    pause: video => {
+      const state = controlState(video);
+      state.playUntil = 0;
+      if (!video.paused) state.pauseUntil = performance.now() + 1000;
+      video.pause();
+    },
     fullscreen: async video => {
       if (video.requestFullscreen) await video.requestFullscreen();
       else video.webkitEnterFullscreen?.();
     },
-    seekBy: (video, seconds) => {
-      video.currentTime = Math.max(0, Math.min(video.currentTime + seconds, video.duration || 0));
+    seekBy: (video, seconds) => seekTo(video, video.currentTime + seconds),
+    userActing: video => {
+      const state = controlState(video);
+      return state.pauseTimer !== null ||
+        state.seekTimer !== null ||
+        performance.now() < state.userSeekingUntil;
+    },
+    // Secondes de film prêtes devant l'image affichée (plage qui la contient,
+    // ou qui commence juste après : petit trou sauté, PB-89).
+    bufferedAhead: video => {
+      const now = video.currentTime;
+      const ranges = video.buffered;
+      for (let i = 0; i < ranges.length; i++) {
+        if (ranges.start(i) <= now + 0.3 && ranges.end(i) > now) return ranges.end(i) - now;
+      }
+      return 0;
     },
   };
 })();

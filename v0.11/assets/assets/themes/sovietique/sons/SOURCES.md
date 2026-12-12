@@ -1,0 +1,44 @@
+# Bruitages et musique de l'apparence soviétique (D108)
+
+Tous sous **CC0 1.0** (domaine public : usage, modification et redistribution libres, sans attribution obligatoire). Auteurs et pages indiqués pour garder la provenance. Recherche et téléchargement le 8 décembre 2026 ; aucune licence NC, ND ou SA retenue.
+
+Modifications : extraits, gains et fondus décrits ci-dessous ; puis, pour tous, silence de tête retiré, fondus de 4 ms (entrée) et 30 ms (sortie), même niveau moyen (−20 dB, crête ≤ −1 dB ; musique −26 dB) et conversion en Ogg Vorbis 44,1 kHz (mono, sauf la musique). Le mélange final se fait dans l'application, par famille de sons.
+
+| fichier | description | auteur | page source | téléchargement | licence | texte de la licence |
+|---|---|---|---|---|---|---|
+| clic-bouton.ogg | Interrupteur mécanique, prise switch_02.ogg du pack 100 CC0 SFX. | rubberduck | https://opengameart.org/content/100-cc0-sfx | https://opengameart.org/sites/default/files/100-CC0-SFX_0.zip | CC0 1.0 | https://creativecommons.org/publicdomain/zero/1.0/ |
+| clic-touche.ogg | Touche sèche de machine à écrire ; original typewriter.wav, sans modification. | BMacZero (Brian MacIntosh) | https://opengameart.org/content/mechanical-sounds | https://opengameart.org/sites/default/files/typewriter.wav | CC0 1.0 | https://creativecommons.org/publicdomain/zero/1.0/ |
+| bip-terminal.ogg | Bip électronique court ; terminal_01.ogg du pack, sans modification. | rubberduck | https://opengameart.org/content/50-cc0-sci-fi-sfx | https://opengameart.org/sites/default/files/sci-fi-sfx.zip | CC0 1.0 | https://creativecommons.org/publicdomain/zero/1.0/ |
+| erreur.ogg | Buzzer continu grave de talkie-walkie posé sur bois ; extrait initial 0–0,65 s, courts fondus, gain ×0,45. | Joseph SARDIN | https://bigsoundbank.com/low-frequency-continuous-buzzer-s0593.html | https://bigsoundbank.com/UPLOAD/mp3/0593.mp3 | CC0 1.0 | https://creativecommons.org/publicdomain/zero/1.0/ |
+| crt-allumage.ogg | Vrai moniteur à tube cathodique qui s'allume : enclenchement puis grésillement ; 2,5 s. | corkob | https://freesound.org/people/corkob/sounds/415594/ | https://cdn.freesound.org/previews/415/415594_4043130-lq.mp3 | CC0 1.0 | https://creativecommons.org/publicdomain/zero/1.0/ |
+| crt-extinction.ogg | CRT TV Turn Off : chute du signal, petit claquement et décharge ; synthétisé, original WAV du pack, sans modification. | Qvantor | https://qvantor.itch.io/glitch-sfx-digital-glitches-stutters-errors-static | https://qvantor.itch.io/glitch-sfx-digital-glitches-stutters-errors-static/file/20761847 | CC0 1.0 | https://creativecommons.org/publicdomain/zero/1.0/ |
+| projecteur.ogg | Montage : gros interrupteur industriel n° 2 puis transformateur vibrant n° 2 ; coupé à 1,15 s avec fondu final de 0,3 s. | Joseph SARDIN | https://bigsoundbank.com/s3062.html ; https://bigsoundbank.com/s0086.html | https://bigsoundbank.com/UPLOAD/mp3/3062.mp3 ; https://bigsoundbank.com/UPLOAD/mp3/0086.mp3 | CC0 1.0 | https://creativecommons.org/publicdomain/zero/1.0/ |
+| fumee.ogg | Fuite de gaz comprimé simulée par bruit blanc ; sifflement de 2 s, annoncé bouclable par son auteur ; original sans modification. | 0new4y | https://opengameart.org/content/compressed-gas-leak-sfx | https://opengameart.org/sites/default/files/compressed_gas_leak_0.ogg | CC0 1.0 | https://creativecommons.org/publicdomain/zero/1.0/ |
+| masque-gaz.ogg | ÉQUIVALENT : horrorbreathing.wav, respiration de création sonore, pas un enregistrement attesté de masque. Extrait 0–2,8 s ; passe-haut 180 Hz, passe-bas 2300 Hz, gain ×0,12, fondus pour effet étouffé. | primbal | https://opengameart.org/content/horror-breathing | https://opengameart.org/sites/default/files/horrorbreathing.zip | CC0 1.0 | https://creativecommons.org/publicdomain/zero/1.0/ |
+| alarme.ogg | Sirène de défense passive montante (Air Raid Siren Alarm) ; 3 s. | Poligonstudio | https://freesound.org/people/Poligonstudio/sounds/412171/ | https://cdn.freesound.org/previews/412/412171_7383104-lq.mp3 | CC0 1.0 | https://creativecommons.org/publicdomain/zero/1.0/ |
+| porte-blindee.ogg | Heavy Metal Door : fermeture d’une lourde porte métallique ; extrait 5,35–7,00 s autour du claquement, fondus courts. Porte réelle, blindage non attesté. | ninebilly | https://sfxfree.com/sound/fs-173014-heavy-metal-door | https://sfxfree.com/audio/fs-173014 | CC0 1.0 | https://creativecommons.org/publicdomain/zero/1.0/ |
+| pellicule.ogg | Projecteur de cinéma 35 mm Kinoton FP30 en marche (cliquetis de la griffe) ; extrait 10–13 s. | Joseph SARDIN | https://bigsoundbank.com/35mm-cinema-projector-7-s0071.html | https://bigsoundbank.com/UPLOAD/bwf-en/0071.wav | CC0 1.0 | https://creativecommons.org/publicdomain/zero/1.0/ |
+| bip-decompte.ogg | Bip rétro unique ; retro_beep_01.ogg, sans modification. À déclencher trois fois pour 3–2–1. | rubberduck | https://opengameart.org/content/50-cc0-sci-fi-sfx | https://opengameart.org/sites/default/files/sci-fi-sfx.zip | CC0 1.0 | https://creativecommons.org/publicdomain/zero/1.0/ |
+| telegramme.ogg | Vrai télétype ancien, crépitement mécanique (archive R20-17) ; 2,8 s. | craigsmith | https://freesound.org/people/craigsmith/sounds/483336/ | https://cdn.freesound.org/previews/483/483336_2524442-lq.mp3 | CC0 1.0 | https://creativecommons.org/publicdomain/zero/1.0/ |
+| telegramme-cloche.ogg | Cloche de fin de ligne d’une machine à écrire Hermes Precisa 305 ; original sans modification. | Joseph SARDIN | https://bigsoundbank.com/typewriter-bell-s2844.html | https://bigsoundbank.com/UPLOAD/mp3/2844.mp3 | CC0 1.0 | https://creativecommons.org/publicdomain/zero/1.0/ |
+| tampon.ogg | Stamping Sound : coup de tampon sur papier ; premier geste, extrait 0,30–1,25 s ; gain ×2 et fondus courts. | vladnegrila | https://sfxfree.com/sound/fs-339966-stamping-sound | https://sfxfree.com/audio/fs-339966?v=23.442100 | CC0 1.0 | https://creativecommons.org/publicdomain/zero/1.0/ |
+| radar.ogg | Un ping de sonar actif simulé à 1040 Hz ; extrait initial 0–2,8 s, gain ×0,5 et fondu final de 0,2 s, puis ralenti ×0,75 sans changer la hauteur (3,7 s). | Joseph SARDIN | https://bigsoundbank.com/sonar-2-s1920.html | https://bigsoundbank.com/UPLOAD/mp3/1920.mp3 | CC0 1.0 | https://creativecommons.org/publicdomain/zero/1.0/ |
+| musique-ambiance.ogg | Musique « Dark Place » mêlée à un fond de chantier (voir ci-dessous) ; Dark Place (loop), ambiance musicale sombre instrumentale ; boucle originale de 54,857143 s répétée deux fois pour 1 min 49,714 s, gain −12,04 dB. Choix d’ambiance, sans provenance soviétique revendiquée. | SkyleTheFrench | https://opengameart.org/content/dark-place-loop | https://opengameart.org/sites/default/files/dark_place.ogg | CC0 1.0 | https://creativecommons.org/publicdomain/zero/1.0/ |
+
+## Fond de chantier mêlé à la musique d'ambiance
+
+Coups (enclume, hache, clou, chute de marteau, chaîne) et sifflet de vapeur placés au hasard, éloignés (filtrés, écho, répartis à gauche et à droite), sur un fond d'atelier ; voix d'hommes imitées à partir de brouhahas de groupe (en français à l'origine), rendues plus graves, étouffées et lointaines. Tout est CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/).
+
+| élément | auteur | page source | téléchargement |
+|---|---|---|---|
+| Enclume n° 1 et n° 2 | Joseph SARDIN | https://bigsoundbank.com/anvil-1-s3589.html ; https://bigsoundbank.com/anvil-2-s3590.html | https://bigsoundbank.com/UPLOAD/mp3/3589.mp3 ; …/3590.mp3 |
+| Hache sur coin | Joseph SARDIN | https://bigsoundbank.com/ax-on-axe-wedge-s0706.html | https://bigsoundbank.com/UPLOAD/mp3/0706.mp3 |
+| Clou et marteau n° 1 | Joseph SARDIN | https://bigsoundbank.com/nail-and-hammer-1-s0005.html | https://bigsoundbank.com/UPLOAD/mp3/0005.mp3 |
+| Marteau qui tombe sur béton | Joseph SARDIN | https://bigsoundbank.com/sound-1108-hammer-fall-on-concrete.html | https://bigsoundbank.com/UPLOAD/mp3/1108.mp3 |
+| Chaîne lourde | DenisChardonnet | https://bigsoundbank.com/heavy-chain-s0359.html | https://bigsoundbank.com/UPLOAD/mp3/0359.mp3 |
+| Atelier (fond) | Joseph SARDIN | https://bigsoundbank.com/industry-workshop-s0503.html | https://bigsoundbank.com/UPLOAD/mp3/0503.mp3 |
+| Sifflet de vapeur | bart | https://opengameart.org/content/steam-whistle | https://opengameart.org/sites/default/files/steamwhistle_0.wav |
+| Brouhaha de groupe (moyen, fort) | Joseph SARDIN | https://bigsoundbank.com/walla-group-averages-discussions-s0684.html ; https://bigsoundbank.com/detail-0685-walla-group-strong-discussions.html | https://bigsoundbank.com/UPLOAD/mp3/0684.mp3 ; …/0685.mp3 |
+| Discussions en extérieur n° 1 | Joseph SARDIN | https://bigsoundbank.com/outside-talks-1-s2968.html | https://bigsoundbank.com/UPLOAD/mp3/2968.mp3 |
+
+Équivalent (son exact introuvable sous licence acceptable et sans compte) : masque à gaz = respiration filtrée.
