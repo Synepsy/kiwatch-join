@@ -284,16 +284,48 @@
         refreshTracks();
       }
 
-      let segmentRequest;
       let pumping = false;
       let failed = false;
       let stalledAt = null;
       const loaded = new Set();
       const finalSegment = starts.length - 1;
       const last = i => starts[i + 1] ?? duration;
+      // Morceaux en route : numéro → {controller, bytes}. Deux à la fois : de
+      // loin, demander le suivant seulement une fois le premier reçu perdait un
+      // aller-retour à chaque morceau (PB-144).
+      const flights = new Map();
+      // Tient à jour les demandes et rend le premier morceau à ajouter : celui
+      // de la position affichée, puis la suite. Un recalage de la synchro reste
+      // dans les morceaux en route : les jeter faisait tout recommencer.
+      function fly() {
+        const position = video.currentTime;
+        const wanted = [];
+        for (let i = 0; i < starts.length && wanted.length < 2; i++) {
+          if (last(i) > position && starts[i] < position + 20 && !loaded.has(i)) wanted.push(i);
+        }
+        // Morceau voulu pas en route (grand saut) : il passe devant tout.
+        const kept = flights.has(wanted[0]) ? wanted : [];
+        for (const [i, flight] of flights) {
+          if (kept.includes(i)) continue;
+          flight.controller.abort();
+          flights.delete(i);
+        }
+        for (const i of wanted) {
+          if (flights.has(i)) continue;
+          const controller = new AbortController();
+          const bytes = request(i + '.m4s', controller.signal);
+          bytes.catch(() => { /* Lue par `pump` quand vient son tour. */ });
+          flights.set(i, {controller, bytes});
+        }
+        return wanted[0];
+      }
+      signal.addEventListener('abort', () => {
+        for (const flight of flights.values()) flight.controller.abort(signal.reason);
+      });
       async function pump(initial = false) {
         if (pumping || buffer.updating || failed || signal.aborted || source.readyState === 'closed') return;
         pumping = true;
+        let again = false;
         try {
           const position = video.currentTime;
           // Safari reste figé devant un petit trou entre deux plages du
@@ -348,36 +380,25 @@
             }
             if (!present) loaded.delete(i);
           }
-          // Sur un saut, commencer par le segment de la position demandée.
-          const index = starts.findIndex((start, i) =>
-            last(i) > position && start < position + 20 && !loaded.has(i));
-          if (index >= 0) {
-            if (remote) {
-              const controller = new AbortController();
-              segmentRequest = controller;
-              const cancel = () => controller.abort(signal.reason);
-              signal.addEventListener('abort', cancel, {once: true});
-              try {
-                const bytes = await request(index + '.m4s', controller.signal);
-                if (controller.signal.aborted) return;
-                await append(bytes);
-              } catch (error) {
-                if (controller.signal.aborted) return;
-                throw error;
-              } finally {
-                signal.removeEventListener('abort', cancel);
-                segmentRequest = null;
-              }
-            } else {
-              await append(await request(index + '.m4s'));
+          const index = fly();
+          if (index !== undefined) {
+            const {controller, bytes} = flights.get(index);
+            again = true;
+            try {
+              await append(await bytes);
+            } catch (error) {
+              if (controller.signal.aborted) return;
+              throw error;
             }
             loaded.add(index);
+            if (flights.get(index)?.controller === controller) flights.delete(index);
           }
           if (position >= starts[finalSegment] && loaded.has(finalSegment) &&
               source.readyState === 'open') {
             source.endOfStream();
           }
         } catch (error) {
+          again = false;
           if (initial) throw error;
           if (!signal.aborted && !failed) {
             failed = true;
@@ -386,6 +407,7 @@
           }
         } finally {
           pumping = false;
+          if (again) pump();
         }
       }
       // Erreur du lecteur lui-même (décodage, format) : sans elle, l'image
@@ -411,7 +433,7 @@
       video.addEventListener('pause', () => { state.wake?.release().catch(() => {}); }, opts);
       document.addEventListener('visibilitychange', keepAwake, opts);
       video.addEventListener('seeking', () => {
-        segmentRequest?.abort();
+        if (!failed) fly();
         pump();
       }, opts);
       buffer.addEventListener('bufferedchange', () => pump(), opts);

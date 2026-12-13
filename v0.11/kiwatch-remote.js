@@ -197,6 +197,22 @@
       if (stream !== 2 && this.rtc?.active) {
         return this.directPart(req, request, signal);
       }
+      // Par iroh, un morceau à la fois : deux ensemble se partageraient le
+      // débit du relais et le premier attendu arriverait deux fois plus tard.
+      const before = this.turn;
+      let done;
+      this.turn = new Promise(resolve => { done = resolve; });
+      try {
+        await before;
+        if (signal.aborted) throw signal.reason;
+        if (this.readyState !== 1) throw new Error('part_unavailable');
+        return await this.relayedPart(req, request, signal);
+      } finally {
+        done();
+      }
+    }
+
+    async relayedPart(req, request, signal) {
       const transfer = this.link.startFilm(req, request);
       const cancel = () => transfer.cancel();
       const timeout = setTimeout(cancel, partTimeout);
