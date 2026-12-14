@@ -1,8 +1,9 @@
 {
   "web": {
-    "1": "v0.11"
+    "1": "v0.12"
   },
   "commits": {
-    "v0.11": "20bf6f9520eac5003bd6cd202687df0ccdb64e9d"
+    "v0.11": "20bf6f9520eac5003bd6cd202687df0ccdb64e9d",
+    "v0.12": "9b3b15bad819d1ab20b754292de6fb965ddcb73a"
   }
 }
